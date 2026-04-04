@@ -101,11 +101,12 @@
     import fetchingSignal_2 from '$lib/assets/effects/fetching_signal/2.png'
     import fetchingSignal_3 from '$lib/assets/effects/fetching_signal/3.png'
     const fetchingSignalFrames = [fetchingSignal_1, fetchingSignal_2, fetchingSignal_3]
+    import markerImage from '$lib/assets/effects/marker.png'
 
     import { onMount } from 'svelte';
 
     // 'OFF', 'ON_STATIC', 'ON_FETCHING-SIGNAL', 'ON_CONNECTED', 'ON_CONNECTION-INTERRUPTED'
-    let displayState: String = $state('ON_STATIC')
+    let displayState: String = $state('ON_CONNECTED')
     //  Store X,Y,Z of Marker.
     let markerPosition: {x: number, y_layer: number, z: number} = $state({x: 0, y_layer: 1, z: 0})
 
@@ -158,6 +159,9 @@
                 displayFetchingSignal()
                 break
             case "ON_CONNECTED":
+                const image = new Image()
+                image.src = markerImage
+                displayCanvasContext?.drawImage(image, 0, 0, displayCanvas.width, displayCanvas.height)
                 displayCanvas.style.setProperty('background', 'rgb(140, 247, 255)')
                 break
             case "OFF":
