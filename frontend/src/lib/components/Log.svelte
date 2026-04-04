@@ -7,7 +7,7 @@
         transform: translate(0, 10dvh);
         margin-left: 20px;
         margin-right: 310px;
-        overflow-x: hidden;
+        overflow: visible;
         overflow-wrap: break-word;
     }
 
@@ -24,17 +24,26 @@
         overflow-y: auto;
         scrollbar-width: thin;
         scrollbar-color: green black;
+
+        h1 {
+            font-size: 20px;
+            margin: 0;
+        }
+        
         p {
             font-size: 12px;
-            line-height: 10px;
+            font-weight: 200;
+            line-height: 15px;
         }
     }
 
     .console-input {
+        pointer-events: none;  /* ADD THIS */
         position: absolute;
         margin-left: 11px;
 
         input {
+            pointer-events: auto;  /* ADD THIS */
             margin-top: 510px;
             min-width: 276px;
             min-height: 28px;
@@ -49,8 +58,8 @@
 </style>
 <main>
     <div class="container">
-        <div bind:this={console} class="console">
-            Console
+        <div bind:this={consoleEl} class="console">
+            <h1>Console</h1>
             {#each logs as log}
                 <p>{log}</p>
             {/each}
@@ -67,12 +76,36 @@
 <script lang=ts>
     let logs: String[] = $state([])
 
+    
+    const commands = ['help']
+
     let console_input: HTMLInputElement;
-    let console: HTMLDivElement;
+    let consoleEl: HTMLDivElement;
+    
     function sendCommand() {
-        let inputVal = console_input.value;
-        logs.push(`[${new Date().getHours()}:${new Date().getMinutes()}:${new Date().getSeconds()}] ${inputVal}`)
-        console_input.value = "";
-        console.scrollTop = console.scrollHeight
+
+        function pushToLogs(string: string) {
+            logs.push(`[${new Date().getHours()}:${new Date().getMinutes()}:${new Date().getSeconds()}] ${string}`)
+        }
+
+        let inputVal = console_input.value;     
+
+        // Log it in Console.
+        pushToLogs(inputVal)
+        console_input.value = "";        
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+
+        let parsedString: string[] = []
+        inputVal.split(" ").forEach(word => {
+            parsedString.push(word)
+        })
+
+        if (parsedString.some(word => commands.includes(word))) {
+
+        } else {
+            const SyntaxErrorMessage = `Console: (SyntaxError) the Command '${parsedString[0]}' does not exist.`
+            pushToLogs(SyntaxErrorMessage)
+        }
+
     }
 </script>

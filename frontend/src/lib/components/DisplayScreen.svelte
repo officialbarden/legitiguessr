@@ -70,7 +70,7 @@
                 <!--Display Controls-->
                 <div class="display-controls-field">
                     <div class="display-controls-left">
-                        <h1>LegitiGuessr.</h1>
+                        <h1>{displayStateTitle}.</h1>
                     </div>
                     <div class="display-controls-right">
                         <button onclick={togglePowerButton}>ON</button>
@@ -105,6 +105,7 @@
 
     // 'OFF', 'ON_STATIC', 'ON_FETCHING-SIGNAL', 'ON_CONNECTED', 'ON_CONNECTION-INTERRUPTED'
     let displayState: String = $state('OFF')
+    let displayStateTitle: String = $state('LegitiGuessr')
     //  Store X,Y,Z of Marker.
     let markerPosition: {x: number, y_layer: number, z: number} = $state({x: 0, y_layer: 1, z: 0})
 
@@ -114,6 +115,8 @@
     let isPlayingAudio = false
     
     function displayNoise() {
+
+        displayStateTitle = 'STARTING..' // Set Title
         const audio = new Audio(noiseEffectAudio)
         audio.pause()
         audio.loop = true
@@ -133,7 +136,11 @@
         requestAnimationFrame(displayNoise)
     }
 
+    let cleanupFetchingSignal: any = null;
+    let powerOnTimeout: any = null;
+
     function displayFetchingSignal() {
+        displayStateTitle = 'FETCHING SIGNAL..';
         let frame = 0;
         const interval = setInterval(() => {
             displayCanvas.style.setProperty(
@@ -142,14 +149,39 @@
             );
             frame = (frame + 1) % fetchingSignalFrames.length;
         }, 1000);
+
+        // Return cleanup so the caller can stop it
         return () => clearInterval(interval);
     }
 
+    function stopFetchingSignal() {
+        if (cleanupFetchingSignal) {
+            cleanupFetchingSignal();
+            cleanupFetchingSignal = null;
+        }
+    }
+
     function togglePowerButton() {
-        if (displayState == "OFF") {
-            displayState = "ON_STATIC"
+        if (displayState === "OFF") {
+            displayState = "ON_STATIC";
+
+            powerOnTimeout = setTimeout(() => {
+                displayState = "ON_FETCHING-SIGNAL";
+                console.log(displayState)
+                cleanupFetchingSignal = displayFetchingSignal(); // store cleanup
+            }, 5000);
+
         } else {
-            displayState = "OFF"
+            // Cancel pending transition if still in static phase
+            if (powerOnTimeout) {
+                clearTimeout(powerOnTimeout);
+                powerOnTimeout = null;
+            }
+
+            // Stop animation if fetching signal was active
+            stopFetchingSignal();
+
+            displayState = "OFF";
         }
     }
 
