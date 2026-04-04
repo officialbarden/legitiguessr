@@ -1,5 +1,12 @@
 <style></style>
-<script></script>
+<script lang=ts>
+    import '../app.css'
+    import{ goto } from "$app/navigation";
+
+    function button(href: string): any {
+        goto(href)
+    }
+</script>
 <main>
     <div>
         <div>
@@ -12,9 +19,9 @@
             <li>grind on a leaderboard!</li>
         </div>
         <div>
-            <button>Play</button>
-            <button>Donate</button>
-            <button>Credits</button>
+            <button onclick={button('/play')}>Play</button>
+            <button onclick={button('/donate')}>Donate</button>
+            <button onclick={button('/credits')}>Credits</button>
         </div>
     </div>
 </main>

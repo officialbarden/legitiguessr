@@ -1,0 +1,11 @@
+body {
+    background: linear-gradient(180deg,rgba(20, 20, 20, 1) 0%, rgba(26, 23, 23, 1) 100%);
+    min-height: 100dvh;
+    margin: 0;
+    padding: 0;
+}  
+
+/* Hide Scrollbar */
+body::-webkit-scrollbar {
+    display: none;
+}
