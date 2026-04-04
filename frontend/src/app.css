@@ -13,5 +13,5 @@ body {
 
 /* Hide Scrollbar */
 body::-webkit-scrollbar {
-    display: none;
+    width: 6px;
 }

@@ -73,7 +73,7 @@
                         <h1>LegitiGuessr.</h1>
                     </div>
                     <div class="display-controls-right">
-                        <button>ON</button>
+                        <button onclick={togglePowerButton}>ON</button>
                         <button>TOGGLE MAP</button>
                         <button>CONNECT</button>
                     </div>
@@ -103,10 +103,8 @@
     const fetchingSignalFrames = [fetchingSignal_1, fetchingSignal_2, fetchingSignal_3]
     import markerImage from '$lib/assets/effects/marker.png'
 
-    import { onMount } from 'svelte';
-
     // 'OFF', 'ON_STATIC', 'ON_FETCHING-SIGNAL', 'ON_CONNECTED', 'ON_CONNECTION-INTERRUPTED'
-    let displayState: String = $state('ON_CONNECTED')
+    let displayState: String = $state('OFF')
     //  Store X,Y,Z of Marker.
     let markerPosition: {x: number, y_layer: number, z: number} = $state({x: 0, y_layer: 1, z: 0})
 
@@ -115,8 +113,9 @@
     let noiseTextureUVOffset: number = 0;
     let isPlayingAudio = false
     
-    function displayNoise(displayCanvasContext: any) {
+    function displayNoise() {
         const audio = new Audio(noiseEffectAudio)
+        audio.pause()
         audio.loop = true
         if (isPlayingAudio == false) audio.play()
         isPlayingAudio = true
@@ -146,14 +145,22 @@
         return () => clearInterval(interval);
     }
 
+    function togglePowerButton() {
+        if (displayState == "OFF") {
+            displayState = "ON_STATIC"
+        } else {
+            displayState = "OFF"
+        }
+    }
 
-    onMount(() => {
+
+    $effect(() => {
         const displayCanvasContext = displayCanvas.getContext('2d')
 
         // Display STATIC Effect:
         switch (displayState) {
             case "ON_STATIC":
-                displayNoise(displayCanvasContext)
+                displayNoise()
                 break
             case "ON_FETCHING-SIGNAL":
                 displayFetchingSignal()
@@ -169,8 +176,6 @@
                 displayCanvas.style.setProperty('background', 'black')
                 break
         }
-
     })
-    
 
 </script>

@@ -1,56 +1,78 @@
 <style>
     .container {
-        height: 560px;
-        width: 280px;
-        background-color: rgb(236, 236, 236);
+        position: relative;
+        height: 600px;
+        width: 300px;
+        background-color: rgb(255, 255, 255);
         transform: translate(0, 10dvh);
-        margin-right: 325px;
-        padding: 20px;
+        margin-left: 20px;
+        margin-right: 310px;
+        overflow-x: hidden;
         overflow-wrap: break-word;
     }
 
-    .console {
-        height: 560px;
-        width: 280px;
+    .console {       
+        position: absolute;
+        margin-top: 10px;
+        margin-left: 11px;
+        padding: 12px;
+        color: green;
+        height: 535px;
+        width: 256px;
         background-color: black;
 
-        .log {
-            height: 500px;
-            width: 260px;
-            background-color: antiquewhite;
-            margin-left: 7.5px;
-            top: 12px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: green black;
+        p {
+            font-size: 12px;
+            line-height: 10px;
         }
     }
 
     .console-input {
-        padding: 7px;
-
-
-        color: rgb(0, 173, 0);
-        transform: translate(0px, -48px);
-        font-size: 25px;
-        border: 1px rgb(94, 255, 94) solid;
+        position: absolute;
+        margin-left: 11px;
 
         input {
-            transform: translate(-12px, 0px);
-            font-size: 20px;
-            color: white;
-            width: 200px;
-            height: 28px;
-            background: none;
-            border: none;
-            user-select: none;
+            margin-top: 510px;
+            min-width: 276px;
+            min-height: 28px;
+            transform: translate(0px, 50px);
+            background-color: black;
+            color: rgb(20, 150, 20);
+            font-size: 15px;
+            border:none;
         }
-
-
     }
 
 </style>
 <main>
     <div class="container">
-        <div class="console">
+        <div bind:this={console} class="console">
+            Console
+            {#each logs as log}
+                <p>{log}</p>
+            {/each}
+        </div>
+        <div class="console-input">
+            <input type="text" bind:this={console_input} placeholder=">.." onkeydown={e => {
+            if(e.key === "Enter" && console_input.value !== "") {
+                sendCommand()
+            }
+            }}>
         </div>
     </div>
 </main>
-<script></script>
+<script lang=ts>
+    let logs: String[] = $state([])
+
+    let console_input: HTMLInputElement;
+    let console: HTMLDivElement;
+    function sendCommand() {
+        let inputVal = console_input.value;
+        logs.push(`[${new Date().getHours()}:${new Date().getMinutes()}:${new Date().getSeconds()}] ${inputVal}`)
+        console_input.value = "";
+        console.scrollTop = console.scrollHeight
+    }
+</script>
