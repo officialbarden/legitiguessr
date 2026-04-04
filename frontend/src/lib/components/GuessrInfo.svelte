@@ -3,7 +3,7 @@
     .container {
         height: 560px;
         width: 280px;
-        background-color: rgb(190, 190, 190);
+        background-color: rgb(17, 17, 17);
         transform: translate(0, 10dvh);
         margin-left: 325px;
         padding: 20px;

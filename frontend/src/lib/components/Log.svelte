@@ -3,7 +3,7 @@
         position: relative;
         height: 600px;
         width: 300px;
-        background-color: rgb(255, 255, 255);
+        background-color: rgb(17, 17, 17);
         transform: translate(0, 10dvh);
         margin-left: 20px;
         margin-right: 310px;
